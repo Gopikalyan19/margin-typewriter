@@ -67,15 +67,15 @@
   .tcount { font: 8.4px/1 "Special Elite", "Courier New", monospace; color: #8A857B; white-space: nowrap; }
   .tcount b { font-weight: normal; color: #A3261D; }
   /* keycaps, like the machine's glass-top keys */
-  .tkeycap { position: relative; display: inline-grid; place-items: center; height: 17px; min-width: 17px; padding: 0; border-radius: 999px; border: 0; cursor: pointer; text-decoration: none;
+  .tkeycap { position: relative; display: inline-grid; place-items: center; height: 14.5px; min-width: 14.5px; padding: 0; border-radius: 999px; border: 0; cursor: pointer; text-decoration: none;
     color: #F4F0E7; font: 8px/1 "Special Elite", "Courier New", monospace; letter-spacing: .02em;
     background: radial-gradient(120% 90% at 50% 20%, #4A4743 0%, #1B1A18 55%, #0E0D0C 100%);
-    box-shadow: 0 0 0 1.1px #E9E5DC, 0 0 0 1.7px #8C867B, 0 1.6px 0 1.7px #6C675E, 0 3.4px 4px -.5px rgba(40,30,15,.45);
+    box-shadow: 0 0 0 .9px #ECE8E0, 0 0 0 1.3px #B3AC9F, 0 1.2px 0 1.3px #8F887C, 0 2.4px 3px -.5px rgba(40,30,15,.3);
     transition: transform .08s ease, box-shadow .08s ease; }
   .tkeycap::before { content: ''; position: absolute; left: 22%; right: 22%; top: 1.2px; height: 22%; border-radius: 999px; background: linear-gradient(rgba(255,255,255,.2), rgba(255,255,255,0)); pointer-events: none; }
   .tkeycap.wide::before { left: 12%; right: 12%; height: 16%; }
   .tkeycap.wide { padding: 0 10px; gap: 4px; grid-auto-flow: column; }
-  .tkeycap:hover { box-shadow: 0 0 0 1.1px #F4F1EA, 0 0 0 1.7px #8C867B, 0 1.6px 0 1.7px #6C675E, 0 4px 6px -.5px rgba(40,30,15,.5); }
+  .tkeycap:hover { box-shadow: 0 0 0 .9px #F4F1EA, 0 0 0 1.3px #9E978A, 0 1.2px 0 1.3px #7A7468, 0 3px 5px -.5px rgba(40,30,15,.38); }
   .tkeycap:active { transform: translateY(1.3px); box-shadow: 0 0 0 1.1px #E9E5DC, 0 0 0 1.7px #8C867B, 0 .3px 0 1.7px #6C675E, 0 1px 2px rgba(40,30,15,.4); }
   .tkeycap .sun { display: none; }
   html.night .tkeycap .sun { display: block; }
@@ -112,6 +112,10 @@
   html.stacked #nav .tlink[aria-current="page"] { display: none; }
   html.stacked #nav nav { gap: 12px; }
   html.stacked #nav a[href="#desk"] { display: none; }
+  /* one call to action per screen: the nav pill only shows once the hero's button has scrolled away */
+  .navcta { display: none !important; }
+  html.cta-out .navcta { display: inline-flex !important; animation: ctaIn .3s ease both; }
+  @keyframes ctaIn { from { opacity: 0; transform: translateY(-2px); } }
 
   /* ---------- Typewriter ---------- */
   .shell {
@@ -346,7 +350,6 @@
         <span class="italic text-[12.5px] tracking-[-0.01em]">Margin</span>
       </a>
       <nav class="relative flex items-center gap-[16px]" aria-label="Page">
-        <a href="index.html" class="tlink" aria-current="page">home</a>
         <a href="typewriter.html" class="tlink">the typewriter</a>
         <button id="nightBtn" type="button" class="tkeycap" aria-pressed="false" aria-label="Night mode" title="Night mode (Ctrl+J)">
           <svg class="moon" width="8" height="8" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 10.3A5.6 5.6 0 0 1 5.7 2.8a5.6 5.6 0 1 0 7.5 7.5Z" fill="currentColor"/></svg>
@@ -366,8 +369,8 @@
 
       <!-- centred copy -->
       <div id="heroCopy" class="absolute left-0 right-0 top-[92px] flex flex-col items-center text-center">
-        <div class="rise t-muted font-mono text-[6.6px] tracking-[.32em] pl-[.32em] uppercase text-[#8A857B]" style="--d:.05s">
-          Margin <span class="mx-[6px] text-[#C9C3B7]">/</span> A typewriter for the web
+        <div class="rise t-muted font-mono text-[6.6px] tracking-[.2em] pl-[.2em] uppercase text-[#7A756B]" style="--d:.05s">
+          A typewriter for the web
         </div>
 
         <h1 id="hero-title" class="rise t-ink m-0 mt-[16px] text-ink font-normal text-[58px] leading-[52px] tracking-[-0.035em]" style="--d:.12s">
@@ -396,8 +399,8 @@
       </div>
 
       <!-- quiet facts in the corners -->
-      <div class="corner rise t-muted absolute left-[40px] top-[448px] font-mono text-[6.4px] tracking-[.2em] uppercase text-[#8A857B]" style="--d:.6s">Free <span class="mx-[4px]">·</span> No sign-up</div>
-      <div class="corner rise t-muted absolute right-[40px] top-[448px] font-mono text-[6.4px] tracking-[.2em] uppercase text-[#8A857B]" style="--d:.6s">Saves in your browser</div>
+      <div class="corner rise t-muted absolute left-[40px] top-[448px] font-mono text-[6.4px] tracking-[.16em] uppercase text-[#6E695F]" style="--d:.6s">Free <span class="mx-[4px]">·</span> No sign-up</div>
+      <div class="corner rise t-muted absolute right-[40px] top-[448px] font-mono text-[6.4px] tracking-[.16em] uppercase text-[#6E695F]" style="--d:.6s">Saves in your browser</div>
     </div>
     </div>
   </section>
@@ -460,8 +463,8 @@
   /* ---------- Top bar: the red carriage pointer slides to the link you point at ---------- */
   (() => {
     const nav = document.getElementById('nav'), ptr = nav.querySelector('.tpointer');
-    const links = [...nav.querySelectorAll('.tlink, .tkeycap, .navcta')];
-    const home = nav.querySelector('.tlink[aria-current="page"]');
+    const links = [...nav.querySelectorAll('.navlogo, .tlink, .tkeycap, .navcta')];
+    const home = nav.querySelector('.navlogo span');      // at rest the carriage sits at the left margin, under the name
     const go = el => {
       if (!el || !el.offsetParent) { ptr.style.opacity = 0; return; }
       const n = nav.getBoundingClientRect(), r = el.getBoundingClientRect(), z = n.width / nav.offsetWidth || 1;
@@ -475,6 +478,12 @@
     (document.fonts ? document.fonts.ready : Promise.resolve()).then(reset);
     reset();
   })();
+
+  /* ---------- Nav button appears only when the hero's button is out of sight ---------- */
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => document.documentElement.classList.toggle('cta-out', !e.isIntersecting))
+      .observe($('startBtn'));
+  }
 
   /* ---------- Night mode ---------- */
   const nightBtn = $('nightBtn');

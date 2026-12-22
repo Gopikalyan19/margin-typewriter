@@ -36,6 +36,7 @@
   body { -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision; }
   .screen { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; justify-content: center; overflow: hidden; scroll-snap-align: start; }
   .stage { zoom: var(--s, 1); }
+  #stage:not(.stack) { top: 9px; }              /* breathing room above the paper and below the feet */
   #navframe { zoom: var(--s, 1); }
   #topbar { transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .25s ease; }
   html.bar-hidden #topbar { transform: translateY(-100%); opacity: 0; }
@@ -67,15 +68,15 @@
   .tcount { font: 8.4px/1 "Special Elite", "Courier New", monospace; color: #8A857B; white-space: nowrap; }
   .tcount b { font-weight: normal; color: #A3261D; }
   /* keycaps, like the machine's glass-top keys */
-  .tkeycap { position: relative; display: inline-grid; place-items: center; height: 17px; min-width: 17px; padding: 0; border-radius: 999px; border: 0; cursor: pointer; text-decoration: none;
+  .tkeycap { position: relative; display: inline-grid; place-items: center; height: 14.5px; min-width: 14.5px; padding: 0; border-radius: 999px; border: 0; cursor: pointer; text-decoration: none;
     color: #F4F0E7; font: 8px/1 "Special Elite", "Courier New", monospace; letter-spacing: .02em;
     background: radial-gradient(120% 90% at 50% 20%, #4A4743 0%, #1B1A18 55%, #0E0D0C 100%);
-    box-shadow: 0 0 0 1.1px #E9E5DC, 0 0 0 1.7px #8C867B, 0 1.6px 0 1.7px #6C675E, 0 3.4px 4px -.5px rgba(40,30,15,.45);
+    box-shadow: 0 0 0 .9px #ECE8E0, 0 0 0 1.3px #B3AC9F, 0 1.2px 0 1.3px #8F887C, 0 2.4px 3px -.5px rgba(40,30,15,.3);
     transition: transform .08s ease, box-shadow .08s ease; }
   .tkeycap::before { content: ''; position: absolute; left: 22%; right: 22%; top: 1.2px; height: 22%; border-radius: 999px; background: linear-gradient(rgba(255,255,255,.2), rgba(255,255,255,0)); pointer-events: none; }
   .tkeycap.wide::before { left: 12%; right: 12%; height: 16%; }
   .tkeycap.wide { padding: 0 10px; gap: 4px; grid-auto-flow: column; }
-  .tkeycap:hover { box-shadow: 0 0 0 1.1px #F4F1EA, 0 0 0 1.7px #8C867B, 0 1.6px 0 1.7px #6C675E, 0 4px 6px -.5px rgba(40,30,15,.5); }
+  .tkeycap:hover { box-shadow: 0 0 0 .9px #F4F1EA, 0 0 0 1.3px #9E978A, 0 1.2px 0 1.3px #7A7468, 0 3px 5px -.5px rgba(40,30,15,.38); }
   .tkeycap:active { transform: translateY(1.3px); box-shadow: 0 0 0 1.1px #E9E5DC, 0 0 0 1.7px #8C867B, 0 .3px 0 1.7px #6C675E, 0 1px 2px rgba(40,30,15,.4); }
   .tkeycap .sun { display: none; }
   html.night .tkeycap .sun { display: block; }
@@ -115,6 +116,24 @@
   .act-btn:hover { color: #A3261D; }
   .act-btn:hover::before { opacity: 1; transform: none; }
   .act-btn:focus-visible { outline: .8px dashed #A3261D; outline-offset: 2px; }
+  /* one label style everywhere at the desk */
+  .lbl { font: 6.2px/9px "Special Elite", "Courier New", monospace; letter-spacing: .16em; text-transform: uppercase; color: #6E695F; }
+  .stat-lbl { letter-spacing: .16em; margin-right: -.16em; color: #6E695F; }
+  /* goal, timer and week read as one quiet list; tracks and notes only appear while in use */
+  #panelR .sess-goal, #panelR .sess-timer, #panelR .sess-days { margin-top: 0; padding: 5px 0 3px; border-bottom: .5px dotted #CFC8BB; }
+  #panelR .sess-goal { margin-top: 10px; }
+  #panelR:not(.goal-on) .sess-goal .goal-track, #panelR:not(.goal-on) #goalNote,
+  #panelR:not(.timer-run):not(.timer-ring) .timer-track, #panelR:not(.timer-run):not(.timer-ring) #timerNote { display: none; }
+  #panelR .sess-actions { margin-top: 12px; }
+  #moreActs { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+  #moreActs[hidden] { display: none; }
+  .act-more { color: #6E695F; }
+  .act-more::after { content: ' +'; }
+  .act-more[aria-expanded="true"]::after { content: ' \2212'; }
+  #status .sep { margin: 0 4px; color: #B9B3A7; }
+  html.night #panelR .sess-goal, html.night #panelR .sess-timer, html.night #panelR .sess-days { border-bottom-color: rgba(244,240,231,.18); }
+  html.night .act-more { color: #948E83; }
+  html.night #status .sep { color: #5E5A53; }
   /* kitchen timer and the week of days at the desk */
   .timer-track i { background: #2A2927; transition: width 1s linear; }
   .timer-track i::after { border-top-color: #2A2927; }
@@ -178,7 +197,7 @@
   .read-paper.as-image img { display: block; width: 100%; height: auto; box-shadow: 0 30px 60px -20px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.05); }
 
   /* ---------- Desk lamp ---------- */
-  #lamp { position: absolute; left: 150px; top: 0; width: 110px; height: 110px; z-index: 16; cursor: pointer; }
+  #lamp { position: absolute; left: 150px; top: 6px; width: 110px; height: 110px; z-index: 16; cursor: pointer; }
   #lamp svg { overflow: visible; }
   #lamp .bulb { fill: #D9D2C3; transition: fill .2s ease; }
   #lamp .glow { opacity: 0; transition: opacity .2s ease; }
@@ -428,7 +447,8 @@
   #desk .stack #panelL { left: 20px; top: calc(460px + var(--ex, 0px) * .7); width: 290px; }
   #desk .stack #panelL > div:first-child { display: none; }
   #desk .stack #panelL dl { margin-top: 0; display: flex; justify-content: space-between; }
-  #desk .stack #saveBtn { margin-top: 16px; }
+  #desk .stack #moreBtn { display: none; }
+  #desk .stack #moreActs, #desk .stack #moreActs[hidden] { display: contents; }
   #desk .stack #panelL h2 { display: none; }
   #desk .stack #panelR { left: 20px; top: calc(538px + var(--ex, 0px) * .7); width: 290px; }
   #desk .stack .sess-title, #desk .stack .sess-stats, #desk .stack .sess-goal, #desk .stack .sess-timer, #desk .stack .sess-days, #desk .stack #focusBtn { display: none; }
@@ -717,40 +737,37 @@
   <!-- ================= The machine ================= -->
   <section id="desk" class="screen" aria-label="The typewriter">
     <div class="frame relative shrink-0 overflow-hidden">
-    <div id="stage" class="stage absolute left-0 top-0 w-[656px] h-[479px]" data-w="656" data-h="479" data-sw="330" data-sh="566">
+    <div id="stage" class="stage absolute left-0 top-0 w-[656px] h-[479px]" data-w="656" data-h="497" data-sw="330" data-sh="566">
 
       <!-- light pooled behind the typewriter -->
       <div class="glow absolute left-[118px] top-[10px] w-[420px] h-[470px] pointer-events-none" aria-hidden="true"></div>
 
       <!-- left panel: settings -->
       <div id="panelL" class="absolute left-[40px] top-[140px] w-[96px]">
-        <div class="t-muted font-mono text-[6.4px] tracking-[.18em] uppercase text-[#8A857B]">The desk</div>
         <h2 class="t-ink m-0 mt-[6px] font-serif italic font-normal text-[22px] leading-[22px] tracking-[-0.02em] text-ink">Your<br />desk.</h2>
         <dl class="m-0 mt-[14px] grid grid-cols-1 gap-y-[6.5px]">
           <div>
-            <dt class="t-label text-[7.2px] leading-[9px] font-bold tracking-[0.03em] uppercase text-[#3B3935]">Typeface</dt>
+            <dt class="t-label lbl">Typeface</dt>
             <dd class="m-0 mt-[3.2px]"><button id="faceBtn" type="button" class="spec-btn t-muted block p-0 font-mono text-[8.85px] leading-[11px] text-[#5A5751]" title="Change typeface">Special Elite</button></dd>
           </div>
           <div>
-            <dt class="t-label text-[7.2px] leading-[9px] font-bold tracking-[0.03em] uppercase text-[#3B3935]">Ribbon</dt>
+            <dt class="t-label lbl">Ribbon</dt>
             <dd class="m-0 mt-[3.2px]"><button id="inkBtn" type="button" class="spec-btn t-muted block p-0 font-mono text-[8.85px] leading-[11px] text-[#5A5751]" title="Switch ribbon colour">Black ink</button>
               <span class="wear-line mt-[2.4px] flex items-center gap-[4px] font-mono text-[6.2px] text-[#8A857B]"><span class="wear-track"><i id="wearFill"></i></span><span id="wearNote">fresh</span><button id="ribbonBtn" type="button" class="wear-btn" title="Fit a new ribbon">new</button></span></dd>
           </div>
           <div>
-            <dt class="t-label text-[7.2px] leading-[9px] font-bold tracking-[0.03em] uppercase text-[#3B3935]">Sound</dt>
+            <dt class="t-label lbl">Sound</dt>
             <dd class="m-0 mt-[3.2px] flex items-baseline font-mono text-[8.85px] leading-[11px]"><button id="soundBtn" type="button" class="spec-btn t-muted inline p-0 font-mono text-[8.85px] leading-[11px] text-[#5A5751]" title="Sound: soft, loud or silent">Soft</button><span class="mx-[4px] text-[#B9B3A7]" aria-hidden="true">·</span><button id="machineBtn" type="button" class="spec-btn t-muted inline p-0 font-mono text-[8.85px] leading-[11px] text-[#5A5751]" title="Which machine you hear: Classic, a heavy Office machine or a light Portable">Classic</button></dd>
           </div>
           <div>
-            <dt class="t-label text-[7.2px] leading-[9px] font-bold tracking-[0.03em] uppercase text-[#3B3935]">Paper</dt>
+            <dt class="t-label lbl">Paper</dt>
             <dd class="m-0 mt-[3.2px]"><button id="paperBtn" type="button" class="spec-btn t-muted block p-0 font-mono text-[8.85px] leading-[11px] text-[#5A5751]" title="Change paper stock">Cream</button></dd>
           </div>
           <div>
-            <dt class="t-label text-[7.2px] leading-[9px] font-bold tracking-[0.03em] uppercase text-[#3B3935]">Spacing</dt>
+            <dt class="t-label lbl">Spacing</dt>
             <dd class="m-0 mt-[3.2px]"><button id="spacingBtn" type="button" class="spec-btn t-muted block p-0 font-mono text-[8.85px] leading-[11px] text-[#5A5751]" title="Line spacing">Single</button></dd>
           </div>
         </dl>
-        <button id="saveBtn" type="button" title="Download your page (Ctrl+S)"
-          class="order-btn mt-[13px] h-[24px] w-[82px] rounded-[3px] bg-ink text-white font-mono text-[7.6px] leading-none transition duration-200 hover:bg-[#2A2826]">Save as .txt</button>
       </div>
 
       <!-- desk lamp: pull the chain (lights the sheet with a warm pool) -->
@@ -777,7 +794,7 @@
 
       <!-- right panel: this sitting (live stats, goal, page actions) -->
       <div id="panelR" class="absolute left-[520px] top-[140px] w-[96px] font-mono text-[7px] leading-[1.5] t-muted text-[#5A5751]">
-        <div class="sess-title t-label font-serif text-[7.2px] font-bold tracking-[0.03em] uppercase text-[#3B3935] mb-[6px]">This sitting</div>
+        <div class="sess-title t-label lbl mb-[6px]">This sitting</div>
         <div class="sess-stats grid grid-cols-3 gap-x-[4px]">
           <div><div id="statPace" class="stat-num t-ink">0</div><div class="stat-lbl">wpm</div></div>
           <div><div id="statTime" class="stat-num t-ink">0:00</div><div class="stat-lbl">writing</div></div>
@@ -785,7 +802,7 @@
         </div>
         <div class="sess-goal mt-[12px]">
           <div class="flex justify-between items-baseline">
-            <span class="t-label font-serif text-[7.2px] font-bold tracking-[0.03em] uppercase text-[#3B3935]">Goal</span>
+            <span class="t-label lbl">Goal</span>
             <button id="goalBtn" type="button" class="spec-btn t-muted p-0 font-mono text-[7.6px] text-[#5A5751]" title="Set a word goal for this sheet">Off</button>
           </div>
           <div class="goal-track mt-[4px]"><i id="goalFill"></i></div>
@@ -793,7 +810,7 @@
         </div>
         <div class="sess-timer mt-[11px]">
           <div class="flex justify-between items-baseline">
-            <span class="t-label font-serif text-[7.2px] font-bold tracking-[0.03em] uppercase text-[#3B3935]">Timer</span>
+            <span class="t-label lbl">Timer</span>
             <button id="timerBtn" type="button" class="spec-btn t-muted p-0 font-mono text-[7.6px] text-[#5A5751]" title="Wind the kitchen timer for a writing sprint">Off</button>
           </div>
           <div class="goal-track timer-track mt-[4px]"><i id="timerFill"></i></div>
@@ -801,7 +818,7 @@
         </div>
         <div class="sess-days mt-[11px]">
           <div class="flex justify-between items-baseline">
-            <span class="t-label font-serif text-[7.2px] font-bold tracking-[0.03em] uppercase text-[#3B3935]">Week</span>
+            <span class="t-label lbl">Week</span>
             <span id="streakNote" class="text-[6.2px] text-[#8A857B]"></span>
           </div>
           <div id="days" class="days mt-[4px]" aria-label="Days you wrote this week"></div>
@@ -810,17 +827,19 @@
           <button id="readBtn" type="button" class="act-btn">Read the whole page</button>
           <button id="drawerBtn" type="button" class="act-btn">The drawer <span id="drawerCount" class="act-count">0</span></button>
           <button id="sheetBtn" type="button" class="act-btn" title="File this page in the drawer and load a fresh sheet">Fresh sheet</button>
-          <button id="replayBtn" type="button" class="act-btn" title="Watch this page being typed again, keystroke by keystroke, with sound">Replay the typing</button>
-          <button id="letterBtn" type="button" class="act-btn" title="Fold this page into an envelope and send it as a link">Send as a letter</button>
-          <button id="focusBtn" type="button" class="act-btn" title="Hide everything but the machine (Ctrl+.)">Focus mode</button>
+          <button id="saveBtn" type="button" class="act-btn" title="Download your page (Ctrl+S)">Save as .txt</button>
+          <button id="moreBtn" type="button" class="act-btn act-more" aria-expanded="false" aria-controls="moreActs">More</button>
+          <div id="moreActs" hidden>
+            <button id="replayBtn" type="button" class="act-btn" title="Watch this page being typed again, keystroke by keystroke, with sound">Replay the typing</button>
+            <button id="letterBtn" type="button" class="act-btn" title="Fold this page into an envelope and send it as a link">Send as a letter</button>
+            <button id="focusBtn" type="button" class="act-btn" title="Hide everything but the machine (Ctrl+.)">Focus mode</button>
+          </div>
         </div>
       </div>
 
       <!-- status -->
-      <footer id="status" class="t-muted absolute left-[40px] top-[414px] font-mono text-[6.6px] text-[#8A857B]">
-        <span id="wordCount2" class="block mb-[2px] t-body text-[#5A5751]">0 words</span>
-        <span id="posInfo" class="block mb-[2px]">Line 1 of 50</span>
-        <span id="savedAt">Saved in this browser</span>
+      <footer id="status" class="t-muted absolute left-[40px] top-[376px] font-mono text-[6.4px] text-[#6E695F] whitespace-nowrap">
+        <span id="wordCount2" class="t-body text-[#4A4741]">0 words</span><span class="sep" aria-hidden="true">·</span><span id="posInfo">line 1</span><span class="sep" aria-hidden="true">·</span><span id="savedAt">saved</span>
       </footer>
 
       <!-- ===== The typewriter ===== -->
@@ -1167,6 +1186,7 @@
     document.getElementById('goalBtn').textContent = g ? g + ' words' : 'Off';
     document.getElementById('goalFill').style.width = (g ? Math.min(1, w / g) * 100 : 0) + '%';
     document.getElementById('panelR').classList.toggle('goal-done', reached);
+    document.getElementById('panelR').classList.toggle('goal-on', !!g);
     document.getElementById('goalNote').textContent = !g ? 'No goal set' : reached ? 'Goal reached. Keep going.' : `${g - w} ${g - w === 1 ? 'word' : 'words'} to go`;
     if (reached && !sitting.done && sitting.started) { sfx.bell(); toast(`Goal reached: ${g} words.`); }
     sitting.done = reached;
@@ -1242,7 +1262,7 @@
     try {
       localStorage.setItem('margin', JSON.stringify(state));
       const el = document.getElementById('savedAt');
-      if (el) el.textContent = 'Saved · ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      if (el) { el.textContent = 'saved'; el.title = 'Saved in this browser at ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
     } catch {}
   };
 
@@ -1618,9 +1638,11 @@
 
     state.text = pageToText(P);
     const words = countWords(state.text);
-    $('wordCount').textContent = $('wordCount2').textContent = `${words} ${words === 1 ? 'word' : 'words'} on this sheet`;
+    $('wordCount').textContent = `${words} ${words === 1 ? 'word' : 'words'} on this sheet`;
+    $('wordCount2').textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
     const line = Math.floor(P.row / 2) + 1;
-    $('posInfo').textContent = P.row > PAGE_UNITS ? 'End of the page' : `Line ${line} of 50 · col ${P.col + 1}`;
+    $('posInfo').textContent = P.row > PAGE_UNITS ? 'end of the page' : `line ${line} of 50`;
+    $('posInfo').title = `Column ${P.col + 1}`;
     onWords(words, typedNow); typedNow = false;
     machine.classList.toggle('typed', !P.sample);
     carriage.style.transform = `translateX(${(COLS / 2 - P.col) * 0.5}px)`;
@@ -2099,6 +2121,11 @@
     input.focus({ preventScroll: true });
   };
   $('focusBtn').addEventListener('click', () => setFocus(!html.classList.contains('focus')));
+  // the less-used page actions fold away under "More"
+  $('moreBtn').addEventListener('click', () => {
+    const open = $('moreActs').hidden;
+    $('moreActs').hidden = !open; $('moreBtn').setAttribute('aria-expanded', open);
+  });
 
   // Goal and paper stock
   $('goalBtn').addEventListener('click', () => {
