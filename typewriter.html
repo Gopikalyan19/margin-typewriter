@@ -2060,7 +2060,7 @@
   $('printBtn').addEventListener('click', () => window.print());
   $('readSaveBtn').addEventListener('click', () => {
     if (!reading) { download(); return; }
-    dl(new Blob([pageToText(reading.page)], { type: 'text/plain' }), 'margin-letter.txt'); toast('Letter saved as margin-letter.txt');
+    dl(new Blob([withStamp(pageToText(reading.page))], { type: 'text/plain' }), 'margin-letter.txt'); toast('Letter saved as margin-letter.txt');
   });
   $('copyBtn').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(pageToText(readerPage())); toast('Copied. Paste it anywhere.'); }
@@ -2070,7 +2070,7 @@
     const pages = (state.text.trim() && !state.page.sample ? [{ text: state.text, at: Date.now() }] : []).concat(drawer);   // the page in the machine too
     if (!pages.length) { toast('Nothing written yet.'); return; }
     const rule = '\n\n' + '- '.repeat(18).trim() + '\n\n';
-    const body = pages.map(p => new Date(p.at).toLocaleString([], { dateStyle: 'long', timeStyle: 'short' }) + '\n\n' + p.text.replace(/\s+$/, '')).join(rule) + '\n';
+    const body = pages.map(p => new Date(p.at).toLocaleString([], { dateStyle: 'long', timeStyle: 'short' }) + ' · ' + countWords(p.text) + ' words\n\n' + p.text.replace(/\s+$/, '')).join(rule) + '\n';
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([body], { type: 'text/plain' })), download: 'margin-drawer.txt' });
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     toast(`${pages.length} ${pages.length === 1 ? 'page' : 'pages'} saved as margin-drawer.txt`);
@@ -2285,8 +2285,11 @@
   $('soundBtn').addEventListener('click', cycleSound);
   // (the speaker grille was removed in the realistic redesign; Sound spec still toggles)
 
+  // a small footer for saved pages, like the printer's line at the foot of a sheet
+  const pageStamp = (text, at = Date.now()) => { const w = countWords(text); return `Margin · ${w} ${w === 1 ? 'word' : 'words'} · ${new Date(at).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })}`; };
+  const withStamp = text => text.replace(/\s+$/, '') + '\n\n\n— ' + pageStamp(text) + '\n';
   function download() {
-    const blob = new Blob([state.text], { type: 'text/plain' });
+    const blob = new Blob([withStamp(state.text)], { type: 'text/plain' });
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'margin-page.txt' });
     a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     toast('Page saved as margin-page.txt');
@@ -2408,7 +2411,7 @@
     for (let i = 0; i < 30; i++) { const x = Math.random() * 160, y = Math.random() * 160, a = Math.random() * Math.PI; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * 6, y + Math.sin(a) * 6 + 2, x + Math.cos(a) * 12, y + Math.sin(a) * 12); g.stroke(); }
     return (grainTile = t);
   };
-  const sheetCanvas = async (page, { face = state.face, paper = state.paper, scale = 6, backdrop = true } = {}) => {
+  const sheetCanvas = async (page, { face = state.face, paper = state.paper, scale = 6, backdrop = true, footer = false } = {}) => {
     const fam = FACES[face] || FACES[0], S = scale;
     try { await document.fonts.load(`${6 * S}px "${fam}"`); } catch {}
     let maxRow = 0;
@@ -2462,6 +2465,13 @@
     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     const v = g.createLinearGradient(0, 0, 0, cv.height * .2); v.addColorStop(0, 'rgba(0,0,0,.03)'); v.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = v; g.fillRect(0, 0, cv.width, cv.height * .2);
+    if (footer) {                                           // the printer's line at the foot of the sheet
+      g.setTransform(S, 0, 0, S, 0, 0);
+      g.font = `3.6px "${fam}", "Courier New", monospace`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+      if ('letterSpacing' in g) g.letterSpacing = '.5px';
+      g.fillStyle = 'rgba(90,84,74,.55)';
+      g.fillText(pageStamp(pageToText(page)).toUpperCase(), W / 2, H - (paper === 4 ? 12 : 9));
+    }
     return cv;
   };
   const dl = (blob, name) => {
@@ -2490,12 +2500,12 @@
   };
   const saveImage = async (page, opts = {}) => {
     toast('Developing the picture…');
-    const cv = await sheetCanvas(page, opts);
+    const cv = await sheetCanvas(page, { ...opts, footer: true });
     cv.toBlob(b => { dl(b, `margin-${stamp()}.png`); toast('Saved the sheet as a picture.'); }, 'image/png');
   };
   const savePdf = async (page, opts = {}) => {
     toast('Making the PDF…');
-    const cv = await sheetCanvas(page, opts);
+    const cv = await sheetCanvas(page, { ...opts, footer: true });
     const jpg = await new Promise(res => cv.toBlob(res, 'image/jpeg', .93));
     dl(pdfFromJpeg(new Uint8Array(await jpg.arrayBuffer()), cv.width, cv.height), `margin-${stamp()}.pdf`);
     toast('Saved the sheet as a PDF.');
