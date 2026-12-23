@@ -673,6 +673,7 @@
   }
   #machine .tkey.pill { width: 20px; border-radius: 6px; font-size: 3.5px; letter-spacing: .02em; }
   #machine .tkey.pill::before { border-radius: 4px; }
+  #machine .tkey.word { font-size: 3.2px; letter-spacing: 0; }        /* small round keys with a word on them: mr, back */
   #machine .tkey.bar {
     width: 118px; height: 6.5px; border-radius: 3.5px; color: transparent;
     background: linear-gradient(180deg, #FBFAF7 0%, #D3CEC4 45%, #8A857B 60%, #E1DDD5 100%);
@@ -905,8 +906,9 @@
           <path d="M44 190 H236 L254 280 H26 Z" fill="url(#gWell)"/>
           <path d="M44 190 H236 L238 196 H42 Z" fill="#000" opacity=".35"/>
           <!-- key-lever comb at the back of the well -->
-          <g stroke="#57524A" stroke-width=".7" opacity=".8">
-            <path d="M52 197 V203 M60 197 V203 M68 197 V203 M76 197 V203 M84 197 V203 M92 197 V203 M100 197 V203 M108 197 V203 M116 197 V203 M124 197 V203 M132 197 V203 M140 197 V203 M148 197 V203 M156 197 V203 M164 197 V203 M172 197 V203 M180 197 V203 M188 197 V203 M196 197 V203 M204 197 V203 M212 197 V203 M220 197 V203 M228 197 V203"/>
+          <!-- (an even strip of slots along the back edge, clear of the top row of keys) -->
+          <g stroke="#57524A" stroke-width=".6" opacity=".7">
+            <path d="M56 191.6 V195 M64 191.6 V195 M72 191.6 V195 M80 191.6 V195 M88 191.6 V195 M96 191.6 V195 M104 191.6 V195 M112 191.6 V195 M120 191.6 V195 M128 191.6 V195 M136 191.6 V195 M144 191.6 V195 M152 191.6 V195 M160 191.6 V195 M168 191.6 V195 M176 191.6 V195 M184 191.6 V195 M192 191.6 V195 M200 191.6 V195 M208 191.6 V195 M216 191.6 V195 M224 191.6 V195"/>
           </g>
 
           <!-- notch interior behind the hood (type guide area) -->
@@ -1308,21 +1310,33 @@
   const deck = $('deck');
   const keyEls = {};
   // Four staggered rows, like a real manual: each row sits a little lower, nearer and further right.
+  // Every key sits on one column grid, PITCH apart, each row staggered right by a fixed part of a key
+  // (Q half a key right of 1, A a quarter more, Z half more), the way the key levers fan out on a real machine.
+  // Rows nearer the typist are a little larger (perspective); each row scales about the machine's centre line,
+  // so the columns stay true. Margin release and backspace are small round keys in the grid, as on many
+  // manuals; lock, return and shift are the wide ones. X0 is chosen so the rows sit balanced in the well.
+  const PITCH = 15.6, KEY = 12, PILL = 18, KB_MID = 140;
+  const PILL_OFF = KEY / 2 + (PITCH - KEY) + PILL / 2;            // centre of a wide key from the centre of its neighbour
+  const X0 = KB_MID - 79;                                          // where the "1" column sits
   const rows = [
-    { keys: '1234567890-', top: 198, shift: -11, scale: .9, left: ['`', 'mr'] },   // mr = margin release
-    { keys: 'qwertyuiop',  top: 215, shift: -2, scale: .94, right: ['Backspace', 'back'] },
-    { keys: 'asdfghjkl;',  top: 232, shift: 2,  scale: .97, left: ['CapsLock', 'lock'], right: ['Enter', 'ret'] },
-    { keys: 'zxcvbnm,./',  top: 249, shift: 6,  scale: 1,   left: ['Shift', 'shift'] },
+    { keys: '1234567890-', top: 198, off: 0,    scale: .9,  left: ['`', 'mr', 'round'] },   // mr = margin release
+    { keys: 'qwertyuiop',  top: 215, off: .5,   scale: .94, right: ['Backspace', 'back', 'round'] },
+    { keys: 'asdfghjkl;',  top: 232, off: .75,  scale: .97, left: ['CapsLock', 'lock'], right: ['Enter', 'ret'] },
+    { keys: 'zxcvbnm,./',  top: 249, off: 1.25, scale: 1,   left: ['Shift', 'shift'] },
   ];
   const mk = (cls, label) => { const k = document.createElement('span'); k.className = 'tkey ' + cls; k.textContent = label; return k; };
+  const put = (row, el, cx, w) => { el.style.position = 'absolute'; el.style.top = '0'; el.style.left = (cx - w / 2) + 'px'; row.appendChild(el); };
+  const side = ([name, label, round], cx, dir) => round                // a round side key takes the next column; a wide one sits beside
+    ? [keyEls[name] = mk('word', label), cx + dir * PITCH, KEY]
+    : [keyEls[name] = mk('pill', label), cx + dir * PILL_OFF, PILL];
   rows.forEach(r => {
     const row = document.createElement('div');
-    row.className = 'absolute left-0 right-0 flex justify-center items-center gap-[3.8px] pointer-events-auto';
-    row.style.top = r.top + 'px';
-    row.style.transform = `translateX(${r.shift}px) scale(${r.scale})`;
-    if (r.left) row.appendChild(keyEls[r.left[0]] = mk('pill', r.left[1]));
-    [...r.keys].forEach(ch => row.appendChild(keyEls[ch] = mk('', ch)));
-    if (r.right) row.appendChild(keyEls[r.right[0]] = mk('pill', r.right[1]));
+    row.className = 'absolute left-0 pointer-events-auto';
+    Object.assign(row.style, { top: r.top + 'px', width: '280px', height: KEY + 'px', transform: `scale(${r.scale})`, transformOrigin: `${KB_MID}px ${KEY / 2}px` });
+    const first = X0 + r.off * PITCH, last = first + (r.keys.length - 1) * PITCH;
+    if (r.left) put(row, ...side(r.left, first, -1));
+    [...r.keys].forEach((ch, i) => put(row, keyEls[ch] = mk('', ch), first + i * PITCH, KEY));
+    if (r.right) put(row, ...side(r.right, last, 1));
     deck.appendChild(row);
   });
   const spaceRow = document.createElement('div');
