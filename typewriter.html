@@ -47,6 +47,8 @@
   .screen { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; justify-content: center; overflow: hidden; scroll-snap-align: start; }
   .stage { zoom: var(--s, 1); }
   #stage:not(.stack) { top: 9px; }              /* breathing room above the paper and below the feet */
+  /* the sheet and the lamp cord run on up to the top of the screen; the sides and bottom stay clipped */
+  #desk .frame { overflow: visible; }            /* (no clip-path: it would trap the lamp light under the night dim) */
   #navframe { zoom: var(--s, 1); }
   #topbar { transition: transform .35s cubic-bezier(.2,.8,.2,1), opacity .25s ease; }
   html.bar-hidden #topbar { transform: translateY(-100%); opacity: 0; }
@@ -210,7 +212,7 @@
   .read-paper.as-image img { display: block; width: 100%; height: auto; box-shadow: 0 30px 60px -20px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.05); }
 
   /* ---------- Desk lamp ---------- */
-  #lamp { position: absolute; left: 150px; top: 6px; width: 110px; height: 110px; z-index: 16; cursor: pointer; }
+  #lamp { position: absolute; left: 160px; top: 4px; width: 110px; height: 110px; z-index: 16; cursor: pointer; }
   #lamp svg { overflow: visible; }
   #lamp .bulb { fill: #D9D2C3; transition: fill .2s ease; }
   #lamp .glow { opacity: 0; transition: opacity .2s ease; }
@@ -221,16 +223,21 @@
   #lampLight { position: absolute; inset: 0; z-index: 15; pointer-events: none; opacity: 0; transition: opacity .35s ease; }
   html.lamp #lampLight { opacity: 1; }
   #lampLight .pool { position: absolute; inset: 0; mix-blend-mode: multiply;
-    background: radial-gradient(ellipse 210px 160px at 330px 112px, rgba(255,214,160,.32), rgba(255,200,140,.12) 50%, rgba(255,190,120,0) 74%); }
+    background: radial-gradient(ellipse 240px 185px at 363px 105px, rgba(255,214,160,.32), rgba(255,200,140,.12) 50%, rgba(255,190,120,0) 74%); }
   #lampLight .cone { position: absolute; inset: 0; opacity: .22; mix-blend-mode: multiply; filter: blur(5px);
-    clip-path: polygon(212px 40px, 226px 52px, 420px 175px, 245px 170px);
+    clip-path: polygon(222px 40px, 236px 52px, 455px 185px, 262px 180px);
     background: linear-gradient(115deg, rgba(255,226,170,.9), rgba(255,226,170,0) 75%); }
   html.night #lampLight .pool { mix-blend-mode: screen;
-    background: radial-gradient(ellipse 200px 155px at 330px 112px, rgba(255,190,110,.32), rgba(255,170,90,.12) 50%, rgba(255,160,80,0) 75%); }
+    background: radial-gradient(ellipse 230px 178px at 363px 105px, rgba(255,190,110,.32), rgba(255,170,90,.12) 50%, rgba(255,160,80,0) 75%); }
   html.night #lampLight .cone { mix-blend-mode: screen; opacity: .35; }
   #lampLight .dim { position: absolute; inset: -300px; display: none;
-    background: radial-gradient(ellipse 250px 205px at 630px 412px, rgba(8,6,4,0) 42%, rgba(8,6,4,.55) 100%); }
-  html.night #lampLight .dim { display: block; }
+    background: radial-gradient(ellipse 285px 235px at 663px 405px, rgba(8,6,4,0) 42%, rgba(8,6,4,.55) 100%); }
+  /* at night the lamp darkens the whole room, not just the layout: a fixed layer over the full screen */
+  #lampLight .dim { display: none !important; }
+  body::before { content: ''; position: fixed; inset: 0; z-index: 14; pointer-events: none; opacity: 0; transition: opacity .35s ease;
+    background: radial-gradient(ellipse calc(285px * var(--s, 1)) calc(235px * var(--s, 1)) at 50% calc(114px * var(--s, 1)), rgba(8,6,4,0) 42%, rgba(8,6,4,.55) 100%); }
+  html.night.lamp body::before { opacity: 1; }
+  html.stacked body::before { display: none; }
   html.focus #lamp { opacity: .9; }
   #desk .stack #lamp, #desk .stack #lampLight { display: none; }
   #desk .stack #panelL dd.flex { flex-direction: column; align-items: flex-start; }
@@ -710,7 +717,7 @@
 
 <!-- ===== Fixed top bar (scaled like the stages) ===== -->
 <div id="topbar" class="fixed left-0 right-0 top-0 z-30 pointer-events-none">
-  <div id="navframe" class="relative mx-auto w-[656px] h-[48px]">
+  <div id="navframe" class="relative mx-auto w-[720px] h-[48px]">
     <header id="nav" class="tnav rise pointer-events-auto absolute left-[40px] right-[40px] top-[10px] h-[32px] flex items-center justify-between pb-[7px]" style="--d:.05s">
       <div class="truler absolute left-0 right-0 bottom-0 h-[6px]" aria-hidden="true"><i class="tpointer"></i></div>
       <a href="index.html" class="navlogo t-ink flex items-center gap-[5px] text-ink no-underline" aria-label="Margin, home">
@@ -750,10 +757,10 @@
   <!-- ================= The machine ================= -->
   <section id="desk" class="screen" aria-label="The typewriter">
     <div class="frame relative shrink-0 overflow-hidden">
-    <div id="stage" class="stage absolute left-0 top-0 w-[656px] h-[479px]" data-w="656" data-h="497" data-sw="330" data-sh="566">
+    <div id="stage" class="stage absolute left-0 top-0 w-[720px] h-[479px]" data-w="720" data-h="497" data-sw="330" data-sh="566">
 
       <!-- light pooled behind the typewriter -->
-      <div class="glow absolute left-[118px] top-[10px] w-[420px] h-[470px] pointer-events-none" aria-hidden="true"></div>
+      <div class="glow absolute left-[110px] top-[0px] w-[500px] h-[490px] pointer-events-none" aria-hidden="true"></div>
 
       <!-- left panel: settings -->
       <div id="panelL" class="absolute left-[40px] top-[140px] w-[96px]">
@@ -792,7 +799,7 @@
             <linearGradient id="gBrass" x1="0" x2="1"><stop offset="0" stop-color="#86672C"/><stop offset=".5" stop-color="#EBD08C"/><stop offset="1" stop-color="#755720"/></linearGradient>
             <radialGradient id="gGlow"><stop offset="0" stop-color="#FFEAB4" stop-opacity=".95"/><stop offset=".4" stop-color="#FFC977" stop-opacity=".4"/><stop offset="1" stop-color="#FFB060" stop-opacity="0"/></radialGradient>
           </defs>
-          <path d="M46 -60 V26" stroke="#2A2826" stroke-width="1.1"/>
+          <path d="M46 -900 V26" stroke="#2A2826" stroke-width="1.1"/>
           <g transform="rotate(-55 46 30)">
             <rect x="42.5" y="23" width="7" height="8" rx="1.4" fill="url(#gBrass)"/>
             <path d="M40 31 H52 L63.5 55 Q46 59.5 28.5 55 Z" fill="url(#gShade)"/>
@@ -806,7 +813,7 @@
       </div>
 
       <!-- right panel: this sitting (live stats, goal, page actions) -->
-      <div id="panelR" class="absolute left-[520px] top-[140px] w-[96px] font-mono text-[7px] leading-[1.5] t-muted text-[#5A5751]">
+      <div id="panelR" class="absolute left-[584px] top-[140px] w-[96px] font-mono text-[7px] leading-[1.5] t-muted text-[#5A5751]">
         <div class="sess-title t-label lbl mb-[6px]">This sitting</div>
         <div class="sess-stats grid grid-cols-3 gap-x-[4px]">
           <div><div id="statPace" class="stat-num t-ink">0</div><div class="stat-lbl">wpm</div></div>
@@ -856,7 +863,7 @@
       </footer>
 
       <!-- ===== The typewriter ===== -->
-      <figure id="machine" class="absolute left-[143px] top-[67px] w-[280px] h-[320px] m-0 origin-top-left [scale:1.32]"
+      <figure id="machine" class="absolute left-[150px] top-[7px] w-[280px] h-[320px] m-0 origin-top-left [scale:1.5]"
       aria-label="A cream typewriter with a sheet of paper loaded. Type on your keyboard to write on it.">
       <div id="tilt" class="absolute inset-0 transition-transform duration-500 ease-out">
 
