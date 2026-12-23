@@ -244,70 +244,136 @@
   #desk .stack #panelL dd.flex > span { display: none; }
 
   /* ---------- Letter: the envelope ---------- */
+  /* Scene classes (on #envScene), each one a real step:
+       opened  the flap stands up        f1 / f2  bottom third folded up / top third folded down
+       tucked  the letter is in the pocket   waxed  a drop of wax on the flap   sealing  the brass seal presses
+       sealed  the M is pressed in       broken  the seal cracks in two   flipped  turned over to the address side
+       posted  postmarked                creased  the sheet has been folded before (fold lines show)
+       lift / arrive  the envelope is lifted to turn over / drops onto the desk */
   .env-wrap { position: relative; width: min(520px, 100%); display: flex; flex-direction: column; align-items: center; animation: rollUp .45s cubic-bezier(.2,.8,.2,1) both; }
   .env-wrap .modal-bar { align-self: stretch; }
-  .env-scene { position: relative; width: 420px; height: 440px; flex: none; }
-  .env-body { position: absolute; left: 0; right: 0; bottom: 0; height: 250px; transform-style: preserve-3d; transition: transform .8s cubic-bezier(.45,0,.2,1); }
+  .env-scene { position: relative; width: 420px; height: 440px; flex: none; --paper-col: #FBFAF5; }
+  .env-shadow { position: absolute; left: 30px; right: 30px; bottom: -14px; height: 40px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(0,0,0,.55), rgba(0,0,0,0)); transform-origin: 50% 50%; }
+  .env-lift { position: absolute; left: 0; right: 0; bottom: 0; height: 250px; perspective: 1400px; }
+  .lift .env-lift { animation: envLift .95s cubic-bezier(.45,0,.2,1); }
+  .lift .env-shadow { animation: envShadow .95s cubic-bezier(.45,0,.2,1); }
+  @keyframes envLift { 45% { transform: translateY(-34px) scale(1.035); } }
+  @keyframes envShadow { 45% { transform: scale(.82); opacity: .45; } }
+  .arrive .env-lift { animation: envArrive 1.05s cubic-bezier(.3,.1,.25,1) both; }
+  .arrive .env-shadow { animation: envArriveShadow 1.05s cubic-bezier(.3,.1,.25,1) both; }
+  @keyframes envArrive { 0% { transform: translate(40px, -520px) rotate(-9deg); } 62% { transform: translate(-3px, 10px) rotate(1.2deg); } 80% { transform: translate(0, -5px) rotate(-.4deg); } 100% { transform: none; } }
+  @keyframes envArriveShadow { 0%, 30% { opacity: 0; transform: scale(.5); } 62% { opacity: 1; transform: scale(1.04); } }
+  .env-body { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .95s cubic-bezier(.45,0,.2,1); }
   .flipped .env-body { transform: rotateY(180deg); }
   .env-side { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .env-back { perspective: 1100px; perspective-origin: 50% 0; }
   .env-front { transform: rotateY(180deg); }
-  /* the back: inside, the letter, the pocket, the flap, the seal */
-  .env-inside { position: absolute; inset: 0; border-radius: 4px; background: linear-gradient(180deg, #A88D62, #BCA175 60%); box-shadow: 0 30px 50px -22px rgba(0,0,0,.7); }
-  .env-letter { position: absolute; left: 30px; right: 30px; bottom: 12px; height: 330px; z-index: 2; overflow: hidden; background: #FBFAF5;
-    transform-origin: 50% 100%; transform: translateY(-96px); transition: transform .6s cubic-bezier(.5,0,.2,1);
-    box-shadow: 0 1px 0 rgba(0,0,0,.05), 0 4px 10px -4px rgba(0,0,0,.35); }
-  .env-letter img { display: block; width: 100%; }
-  .env-letter::after { content: ''; position: absolute; inset: 0; opacity: 0; transition: opacity .3s ease;
-    background: linear-gradient(180deg, transparent 32.8%, rgba(0,0,0,.14) 33.3%, rgba(255,255,255,.5) 33.8%, transparent 34.6%, transparent 66.2%, rgba(0,0,0,.14) 66.7%, rgba(255,255,255,.5) 67.2%, transparent 68%); }
-  .folded .env-letter { transform: translateY(-96px) scaleY(.36); }
-  .folded .env-letter::after { opacity: 1; }
-  .tucked .env-letter { transform: translateY(0) scaleY(.36); }
-  .env-pocket { position: absolute; inset: 0; z-index: 3; border-radius: 0 0 4px 4px; background: #D6BF94;
-    clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%); }
-  .env-pocket::before, .env-pocket::after { content: ''; position: absolute; inset: 0; }
-  .env-pocket::before { background: linear-gradient(90deg, #DCC69C, #D3BB8F); clip-path: polygon(0 0, 50% 56%, 0 100%); }
-  .env-pocket::after { background: linear-gradient(270deg, #CFB689, #D6BF94); clip-path: polygon(100% 0, 50% 56%, 100% 100%); }
-  /* the flap: folded down over the pocket, or standing open behind the letter (two pieces, so it always layers right) */
-  .env-flap-up { position: absolute; left: 0; right: 0; bottom: 100%; height: 60%; z-index: 1; transform-origin: 50% 100%;
-    clip-path: polygon(0 100%, 100% 100%, 50% 0); background: linear-gradient(0deg, #C9AE7E, #E2CEA6);
-    transform: scaleY(0); transition: transform .25s ease-in; }
-  .opened .env-flap-up { transform: scaleY(1); transition: transform .25s ease-out .25s; }
-  .env-flap { position: absolute; left: 0; right: 0; top: 0; height: 60%; z-index: 4; transform-origin: 50% 0;
-    clip-path: polygon(0 0, 100% 0, 50% 100%); background: linear-gradient(180deg, #E0CBA2, #CDB384);
-    transform: scaleY(1); transition: transform .25s ease-out .25s; }
-  .opened .env-flap { transform: scaleY(0); transition: transform .25s ease-in; }
-  .env-seal { position: absolute; left: 50%; top: 60%; z-index: 5; width: 48px; height: 48px; margin: -30px 0 0 -24px; border-radius: 50%;
-    display: grid; place-items: center; font: italic 22px/1 "Times New Roman", serif; color: rgba(255,220,210,.55); border: 0; padding: 0; cursor: default;
-    background: radial-gradient(circle at 38% 34%, #C8463A, #8E1E16 62%, #6E140E);
-    box-shadow: 0 2px 3px rgba(0,0,0,.35), inset 0 0 0 4px rgba(0,0,0,.12), inset 0 0 0 5px rgba(255,255,255,.08);
-    transform: scale(0); opacity: 0; transition: transform .35s cubic-bezier(.3,1.6,.5,1), opacity .2s ease; }
-  .sealed .env-seal { transform: scale(1); opacity: 1; }
-  /* the front: address, stamp, postmark */
-  .env-face { position: absolute; inset: 0; border-radius: 4px; background: #F1E9D8;
-    background-image: radial-gradient(rgba(120,90,40,.06) .6px, transparent .8px); background-size: 5px 5px;
-    box-shadow: 0 30px 50px -22px rgba(0,0,0,.7), inset 0 0 0 1px rgba(120,90,40,.12); }
-  .env-from { position: absolute; left: 22px; top: 20px; display: flex; flex-direction: column; gap: 2px; font: 11px/1.2 "Courier New", monospace; color: #8A7A5E; }
-  .env-to { position: absolute; left: 110px; right: 40px; top: 118px; display: flex; flex-direction: column; gap: 4px; font: 11px/1 "Courier New", monospace; color: #8A7A5E; }
-  .env-field { width: 100%; border: 0; border-bottom: 1px solid rgba(120,90,40,.28); background: transparent; outline: none; padding: 2px 0 3px;
-    font: 22px/1.1 "Special Elite", "Courier New", monospace; color: #2A2927; }
+  /* paper fibre, shared by the envelope surfaces */
+  .env-fibre { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .28 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"); }
+
+  /* the inside: a printed security lining, as in real envelopes */
+  .env-inside { position: absolute; inset: 0; border-radius: 3px; background-color: #3E4A5C;
+    background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.07) 0 1px, transparent 1px 5px), repeating-linear-gradient(-45deg, rgba(0,0,0,.18) 0 1px, transparent 1px 5px), linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,0) 60%);
+    box-shadow: 0 30px 50px -22px rgba(0,0,0,.7), inset 0 0 0 4px #E9DFC8, inset 0 0 0 5px rgba(0,0,0,.15); }
+
+  /* the letter: three panels that really fold (bottom up, then top down), with the blank back of the sheet */
+  /* it lies in front of the open envelope to be folded (z 8), is lifted above the opening, then goes in behind the pocket (inside, z 2) */
+  .env-letter { position: absolute; left: 30px; right: 30px; bottom: 12px; height: 330px; z-index: 8; transform-style: preserve-3d; perspective: 1000px;
+    transform: translateY(-96px); transition: transform .65s cubic-bezier(.5,0,.25,1); }
+  .inside .env-letter { z-index: 2; }
+  .lifted .env-letter { transform: translateY(-160px); }
+  .tucked .env-letter { transform: translateY(42px); }
+  .lp { position: absolute; left: 0; right: 0; height: 110px; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.55,0,.3,1); }
+  .lp-top { top: 0; transform-origin: 50% 100%; }
+  .lp-mid { top: 110px; }
+  .lp-bot { top: 220px; transform-origin: 50% 0; }
+  .f1 .lp-bot { transform: translateZ(1px) rotateX(180deg); }
+  .f2 .lp-top { transform: translateZ(2px) rotateX(-180deg); transition-delay: .05s; }
+  .lp-face, .lp-back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .lp-face { background: var(--letter) no-repeat, var(--paper-col); background-size: 360px auto; }
+  .lp-top .lp-face { background-position: 0 0; }
+  .lp-mid .lp-face { background-position: 0 -110px; box-shadow: 0 6px 14px -6px rgba(0,0,0,.45); }
+  .lp-bot .lp-face { background-position: 0 -220px; box-shadow: 0 8px 14px -8px rgba(0,0,0,.45); }
+  .lp-back { transform: rotateX(180deg); background: linear-gradient(180deg, rgba(0,0,0,.03), rgba(0,0,0,.08)), var(--paper-col);
+    box-shadow: inset 0 0 0 .5px rgba(0,0,0,.08); }
+  .lp-top .lp-back { background: linear-gradient(0deg, rgba(0,0,0,.08), rgba(0,0,0,.02) 40%), var(--paper-col); }
+  /* a little shade where a panel folds over the middle, and old fold lines on a creased sheet */
+  .lp-mid::after { content: ''; position: absolute; inset: 0; background: rgba(0,0,0,.1); opacity: 0; transition: opacity .4s ease; pointer-events: none; }
+  .f1 .lp-mid::after { opacity: 1; }
+  .creased .lp-top .lp-face::after, .creased .lp-bot .lp-face::before { content: ''; position: absolute; left: 0; right: 0; height: 3px; }
+  .creased .lp-top .lp-face::after { bottom: 0; background: linear-gradient(180deg, transparent, rgba(0,0,0,.09) 60%, rgba(255,255,255,.5)); }
+  .creased .lp-bot .lp-face::before { top: 0; background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(0,0,0,.09) 40%, transparent); }
+
+  /* the pocket: side flaps and bottom flap, glued, with soft shadows where they overlap (drawn in SVG) */
+  .env-pocket { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+  .env-pocket svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+  /* the flap: one piece that swings up and over; behind the letter while open, over the pocket when shut */
+  .env-flap { position: absolute; left: 0; right: 0; top: 0; height: 150px; z-index: 5; transform-origin: 50% 0; transform-style: preserve-3d;
+    transition: transform .6s cubic-bezier(.45,0,.25,1), z-index 0s 0s; }
+  .opened .env-flap { z-index: 1; transform: rotateX(180deg); transition: transform .6s cubic-bezier(.45,0,.25,1), z-index 0s .3s; }
+  .flap-out, .flap-in { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .flap-out { clip-path: polygon(0 0, 100% 0, 52.5% 96%, 50% 100%, 47.5% 96%); background-color: #EFE6D1;
+    background-image: linear-gradient(180deg, rgba(255,255,255,.35), rgba(0,0,0,.04) 70%, rgba(0,0,0,.08)); }
+  .flap-in { transform: rotateX(180deg); clip-path: polygon(0 100%, 100% 100%, 52.5% 4%, 50% 0, 47.5% 4%);
+    background-color: #3E4A5C; background-image: linear-gradient(0deg, rgba(0,0,0,.25), rgba(0,0,0,0) 40%), repeating-linear-gradient(45deg, rgba(255,255,255,.07) 0 1px, transparent 1px 5px), repeating-linear-gradient(-45deg, rgba(0,0,0,.18) 0 1px, transparent 1px 5px); }
+  .flap-in::after { content: ''; position: absolute; inset: 0; clip-path: polygon(0 100%, 6% 96%, 50% 8%, 94% 96%, 100% 100%, 50% 0);   /* the gum strip along the edge */
+    background: linear-gradient(0deg, rgba(225,205,160,.55), rgba(225,205,160,.35)); }
+  .flap-shadow { position: absolute; left: 0; top: 0; width: 100%; height: 160px; z-index: 4; pointer-events: none; opacity: 1; transition: opacity .2s ease .35s; overflow: visible; }
+  .opened .flap-shadow { opacity: 0; transition: opacity .15s ease; }
+
+  /* the wax seal, the brass seal stamp that presses it, and the seal breaking */
+  .env-seal { position: absolute; left: 50%; top: 150px; z-index: 6; width: 64px; height: 64px; margin: -36px 0 0 -32px; pointer-events: none;
+    transform: scale(.2); opacity: 0; transition: transform .35s cubic-bezier(.3,1.5,.5,1), opacity .15s ease; }
+  .waxed .env-seal { transform: none; opacity: 1; }
+  .env-seal .half { position: absolute; inset: 0; transition: transform .6s cubic-bezier(.5,0,.75,0), opacity .5s ease .15s; }
+  .env-seal .half.l { clip-path: polygon(0 0, 54% 0, 47% 22%, 56% 41%, 45% 60%, 53% 80%, 48% 100%, 0 100%); }
+  .env-seal .half.r { clip-path: polygon(54% 0, 100% 0, 100% 100%, 48% 100%, 53% 80%, 45% 60%, 56% 41%, 47% 22%); }
+  .broken .env-seal .half.l { transform: translate(-26px, 90px) rotate(-34deg); opacity: 0; }
+  .broken .env-seal .half.r { transform: translate(22px, 110px) rotate(28deg); opacity: 0; }
+  .env-seal svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 2px 2px rgba(60,0,0,.45)); }
+  .env-seal .seal-m { opacity: 0; transition: opacity .15s ease; }
+  .sealed .env-seal .seal-m { opacity: 1; }
+  .env-stamper { position: absolute; left: 50%; top: 150px; z-index: 7; width: 58px; height: 58px; margin: -33px 0 0 -29px; border-radius: 50%; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle at 40% 35%, #F3DC9C, #B88A36 45%, #7A5718 75%, #5A3E0E);
+    box-shadow: inset 0 0 0 5px rgba(90,60,10,.35), inset 0 0 0 6px rgba(255,240,200,.3), 0 20px 26px -6px rgba(0,0,0,.55); }
+  .env-stamper::before { content: ''; position: absolute; inset: 15px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #6B4A2A, #3A2412 70%); box-shadow: 0 0 0 2px rgba(0,0,0,.25); }
+  .sealing .env-stamper { animation: stamper .85s cubic-bezier(.4,0,.3,1); }
+  @keyframes stamper {
+    0% { opacity: 0; transform: translateY(-40px) scale(1.55); }
+    35% { opacity: 1; transform: translateY(-6px) scale(1.12); }
+    50% { opacity: 1; transform: scale(.97); box-shadow: inset 0 0 0 5px rgba(90,60,10,.35), 0 2px 3px rgba(0,0,0,.4); }
+    62% { opacity: 1; transform: scale(.97); box-shadow: inset 0 0 0 5px rgba(90,60,10,.35), 0 2px 3px rgba(0,0,0,.4); }
+    100% { opacity: 0; transform: translateY(-46px) scale(1.6); }
+  }
+
+  /* the front: laid paper, airmail border, address, an engraved stamp, the postmark */
+  .env-face { position: absolute; inset: 0; border-radius: 3px; background-color: #F2EAD8;
+    box-shadow: 0 30px 50px -22px rgba(0,0,0,.7), inset 0 0 0 1px rgba(120,90,40,.14), inset 0 -30px 40px -30px rgba(120,90,40,.12); }
+  .env-air { position: absolute; inset: 0; border-radius: 3px; padding: 7px; pointer-events: none; opacity: .88;
+    background: repeating-linear-gradient(135deg, #B0372C 0 11px, transparent 11px 17px, #2D4C88 17px 28px, transparent 28px 34px);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  .env-from { position: absolute; left: 26px; top: 24px; display: flex; flex-direction: column; gap: 2px; font: 10px/1.2 "Courier New", monospace; letter-spacing: .12em; text-transform: uppercase; color: #8A7A5E; }
+  .env-to { position: absolute; left: 112px; right: 44px; top: 122px; display: flex; flex-direction: column; gap: 4px; font: 10px/1 "Courier New", monospace; letter-spacing: .12em; text-transform: uppercase; color: #8A7A5E; }
+  .env-field { width: 100%; border: 0; border-bottom: 1px solid rgba(120,90,40,.28); background: transparent; outline: none; padding: 2px 0 3px; text-transform: none; letter-spacing: 0;
+    font: 22px/1.1 "Special Elite", "Courier New", monospace; color: #23221F; }
   .env-from .env-field { font-size: 14px; width: 170px; }
   .env-field::placeholder { color: rgba(42,41,39,.28); }
   .env-field:read-only { border-bottom-color: transparent; }
+  .env-field:focus { border-bottom-color: rgba(163,38,29,.6); }
   .env-line { height: 1px; background: rgba(120,90,40,.2); margin-top: 16px; }
-  .env-stamp { position: absolute; right: 22px; top: 18px; width: 58px; height: 68px; padding: 5px; background: #F8F4EA;
-    -webkit-mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle at 3px 3px, transparent 2px, #000 2.3px) -3px -3px / 6px 6px;
-    mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle at 3px 3px, transparent 2px, #000 2.3px) -3px -3px / 6px 6px;
+  .env-stamp { position: absolute; right: 24px; top: 22px; width: 60px; height: 72px; padding: 4px; background: #FBF7EE; transform: rotate(1.5deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle at 3px 3px, transparent 1.9px, #000 2.2px) -3px -3px / 6px 6px;
+    mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle at 3px 3px, transparent 1.9px, #000 2.2px) -3px -3px / 6px 6px;
     filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
-  .env-stamp > div { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-    background: linear-gradient(160deg, #8E2A20, #5E1712); color: #F3E3CF; font: 7px/1 "Courier New", monospace; letter-spacing: .16em; }
-  .env-stamp b { font: italic 24px/1 "Times New Roman", serif; letter-spacing: 0; }
-  .env-postmark { position: absolute; right: 52px; top: 40px; width: 70px; height: 70px; border-radius: 50%; border: 1.6px solid rgba(40,40,70,.55);
-    display: grid; place-items: center; text-align: center; font: 8.5px/1.3 "Courier New", monospace; letter-spacing: .08em; color: rgba(40,40,70,.7);
-    transform: rotate(-14deg); opacity: 0; transition: opacity .3s ease .5s; }
-  .env-postmark::after { content: ''; position: absolute; left: 60px; top: 22px; width: 80px; height: 26px;
-    background: repeating-linear-gradient(180deg, transparent 0 5px, rgba(40,40,70,.45) 5px 6.4px); -webkit-mask: linear-gradient(90deg, #000 60%, transparent); mask: linear-gradient(90deg, #000 60%, transparent); }
-  .flipped .env-postmark { opacity: 1; }
-  .env-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
+  .env-stamp svg { display: block; width: 100%; height: 100%; }
+  .env-postmark { position: absolute; right: 44px; top: 30px; width: 150px; height: 84px; pointer-events: none; opacity: 0; transform: rotate(-9deg) scale(1.35); transform-origin: 30% 50%; }
+  .env-postmark svg { width: 100%; height: 100%; overflow: visible; }
+  .posted .env-postmark { animation: postmark .35s cubic-bezier(.3,1.4,.5,1) forwards; }
+  @keyframes postmark { 0% { opacity: 0; transform: rotate(-9deg) scale(1.35); } 55% { opacity: 1; transform: rotate(-9deg) scale(.97); } 100% { opacity: 1; transform: rotate(-9deg) scale(1); } }
+  .posted.still .env-postmark { animation: none; opacity: 1; transform: rotate(-9deg); }
+  .env-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
   .env-actions .modal-btn { background: #F4F0E7; color: #1E1D1B; padding: 9px 16px; }
   .env-actions .modal-btn.ghost { background: rgba(255,255,255,.12); color: #F4F0E7; }
   .env-actions .modal-btn:hover { background: #fff; }
@@ -1086,24 +1152,79 @@
       <button type="button" class="modal-btn modal-x" data-close aria-label="Close">Close</button>
     </div>
     <div id="envScene" class="env-scene opened">
+      <div class="env-shadow" aria-hidden="true"></div>
+      <div class="env-lift">
       <div class="env-body">
         <!-- back: where the letter goes in -->
         <div class="env-side env-back">
           <div class="env-inside"></div>
-          <div class="env-flap-up"></div>
-          <div class="env-letter"><img id="envLetterImg" alt="" /></div>
-          <div class="env-pocket"></div>
-          <div class="env-flap"></div>
-          <button type="button" id="envSeal" class="env-seal" tabindex="-1" aria-hidden="true">M</button>
+          <div class="env-flap"><i class="flap-out env-fibre"></i><i class="flap-in"></i></div>
+          <div id="envLetter" class="env-letter">
+            <div class="lp lp-top"><i class="lp-face"></i><i class="lp-back"></i></div>
+            <div class="lp lp-mid"><i class="lp-face"></i></div>
+            <div class="lp lp-bot"><i class="lp-face"></i><i class="lp-back"></i></div>
+          </div>
+          <div class="env-pocket" aria-hidden="true">
+            <svg viewBox="0 0 420 250" preserveAspectRatio="none">
+              <defs>
+                <filter id="pkBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.4"/></filter>
+                <linearGradient id="pkL" x1="0" x2="1"><stop offset="0" stop-color="#EDE3CC"/><stop offset="1" stop-color="#E1D5BA"/></linearGradient>
+                <linearGradient id="pkR" x1="1" x2="0"><stop offset="0" stop-color="#E7DCC4"/><stop offset="1" stop-color="#D8CBAE"/></linearGradient>
+                <linearGradient id="pkB" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#E9DFC7"/><stop offset="1" stop-color="#F3EBD8"/></linearGradient>
+                <radialGradient id="wax" cx="38%" cy="32%" r="72%"><stop offset="0" stop-color="#D24A3C"/><stop offset=".55" stop-color="#9A2017"/><stop offset="1" stop-color="#65110B"/></radialGradient>
+                <filter id="inkRough" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.8"/></filter>
+              </defs>
+              <!-- the side flaps throw a soft shadow onto the letter inside -->
+              <path d="M0,2 L210,143 L420,2" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="5" filter="url(#pkBlur)" transform="translate(0,3)"/>
+              <polygon points="0,0 214,140 214,250 0,250" fill="url(#pkL)"/>
+              <polygon points="420,0 206,140 206,250 420,250" fill="url(#pkR)"/>
+              <path d="M206,140 L420,250" stroke="rgba(0,0,0,.08)" stroke-width="1"/>
+              <!-- the bottom flap, glued over both, with its own shadow -->
+              <path d="M0,238 L196,156 Q210,149 224,156 L420,238" fill="none" stroke="rgba(0,0,0,.26)" stroke-width="4" filter="url(#pkBlur)" transform="translate(0,-2)"/>
+              <path d="M0,250 L0,238 L196,156 Q210,149 224,156 L420,238 L420,250 Z" fill="url(#pkB)"/>
+              <path d="M0,0.6 L210,140.6 L420,0.6" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1"/>
+            </svg>
+          </div>
+          <svg class="flap-shadow" viewBox="0 0 420 160" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,0 420,0 221,146 210,151 199,146" fill="rgba(0,0,0,.3)" filter="url(#pkBlur)" transform="translate(0,4)"/></svg>
+          <div class="env-seal" aria-hidden="true"><span class="half l"></span><span class="half r"></span></div>
+          <div class="env-stamper" aria-hidden="true"></div>
         </div>
         <!-- front: address, stamp, postmark -->
         <div class="env-side env-front">
-          <div class="env-face"></div>
+          <div class="env-face env-fibre"></div>
+          <div class="env-air" aria-hidden="true"></div>
           <label class="env-from">from<input id="envFrom" class="env-field" maxlength="32" placeholder="your name" autocomplete="off" spellcheck="false" /></label>
-          <div class="env-stamp" aria-hidden="true"><div><b>M</b>MARGIN</div></div>
-          <div class="env-postmark" aria-hidden="true"><span>MARGIN<br><span id="envDate"></span><br>POST</span></div>
+          <div class="env-stamp" aria-hidden="true">
+            <svg viewBox="0 0 52 64">
+              <defs><pattern id="stHatch" width="2" height="2" patternUnits="userSpaceOnUse"><path d="M0 .5 H2" stroke="#F3E3CF" stroke-width=".35" opacity=".22"/></pattern></defs>
+              <rect width="52" height="64" fill="#7C2820"/><rect width="52" height="64" fill="url(#stHatch)"/>
+              <rect x="2.6" y="2.6" width="46.8" height="58.8" fill="none" stroke="#F3E3CF" stroke-width=".6" opacity=".75"/>
+              <text x="26" y="11" text-anchor="middle" font-family="Courier New, monospace" font-weight="700" font-size="5.6" letter-spacing="1.2" fill="#F3E3CF">MARGIN</text>
+              <g transform="translate(26 33)" fill="#F3E3CF">
+                <rect x="-6.5" y="-17" width="13" height="9" opacity=".95"/>
+                <rect x="-11" y="-9" width="22" height="5" rx="1.2" opacity=".85"/>
+                <path d="M-13 -3 H13 L15 9 H-15 Z" opacity=".95"/>
+                <g fill="#7C2820"><circle cx="-9" cy="0" r="1"/><circle cx="-6" cy="0" r="1"/><circle cx="-3" cy="0" r="1"/><circle cx="0" cy="0" r="1"/><circle cx="3" cy="0" r="1"/><circle cx="6" cy="0" r="1"/><circle cx="9" cy="0" r="1"/>
+                  <circle cx="-7.5" cy="3" r="1"/><circle cx="-4.5" cy="3" r="1"/><circle cx="-1.5" cy="3" r="1"/><circle cx="1.5" cy="3" r="1"/><circle cx="4.5" cy="3" r="1"/><circle cx="7.5" cy="3" r="1"/><rect x="-6" y="5.6" width="12" height="1.4" rx=".7"/></g>
+              </g>
+              <text x="6" y="57" font-family="Georgia, serif" font-style="italic" font-size="10" fill="#F3E3CF">12</text>
+              <text x="46" y="56" text-anchor="end" font-family="Courier New, monospace" font-weight="700" font-size="4.6" letter-spacing=".6" fill="#F3E3CF">POST</text>
+            </svg>
+          </div>
+          <div class="env-postmark" aria-hidden="true">
+            <svg viewBox="0 0 150 84">
+              <defs><path id="pmArc" d="M34,42 m-21,0 a21,21 0 1,1 42,0 a21,21 0 1,1 -42,0"/></defs>
+              <g fill="none" stroke="#25254A" opacity=".78" filter="url(#inkRough)">
+                <circle cx="34" cy="42" r="29" stroke-width="1.6"/><circle cx="34" cy="42" r="17" stroke-width=".9"/>
+                <path d="M66 28 q7 -5 14 0 t14 0 t14 0 t14 0 t14 0 t14 0 M66 37 q7 -5 14 0 t14 0 t14 0 t14 0 t14 0 t14 0 M66 46 q7 -5 14 0 t14 0 t14 0 t14 0 t14 0 t14 0 M66 55 q7 -5 14 0 t14 0 t14 0 t14 0 t14 0 t14 0" stroke-width="1.6"/>
+                <text font-family="Courier New, monospace" font-weight="700" font-size="6.6" letter-spacing="1.4" fill="#25254A" stroke="none"><textPath href="#pmArc" startOffset="2%">MARGIN · LETTER POST ·</textPath></text>
+                <text id="envDate" x="34" y="44.5" text-anchor="middle" font-family="Courier New, monospace" font-weight="700" font-size="4.4" fill="#25254A" stroke="none"></text>
+              </g>
+            </svg>
+          </div>
           <label class="env-to">to<input id="envTo" class="env-field" maxlength="32" placeholder="their name" autocomplete="off" spellcheck="false" /><span class="env-line"></span><span class="env-line"></span></label>
         </div>
+      </div>
       </div>
     </div>
     <div class="env-actions">
@@ -1596,6 +1717,17 @@
     back:  () => state.sound && backSpace(),
     bell:  () => state.sound && bellSound(),
     ret:   (cols) => state.sound && carriageReturnSound(cols),
+    // paper and post: a crease, a sheet sliding, wax pressed, a rubber postmark (no machine body in these)
+    crease: () => { if (!state.sound) return; const t = audio().currentTime + .002;
+      burst(t, { dur: .16, freq: 2600, q: .6, gain: .07, attack: .05 }); burst(t + .13, { dur: .03, freq: 4800, q: 1.4, gain: .09 }); burst(t + .15, { dur: .02, freq: 1500, q: 1, gain: .06 }); },
+    slide:  () => { if (!state.sound) return; const t = audio().currentTime + .002;
+      burst(t, { dur: .5, freq: 1900, q: .45, gain: .06, attack: .18 }); burst(t + .05, { dur: .42, freq: 4200, q: .8, gain: .03, attack: .2 }); },
+    seal:   () => { if (!state.sound) return; const t = audio().currentTime + .002;
+      thump(t, 140, 55, .16, .32); burst(t, { dur: .05, freq: 700, q: .8, gain: .14 }); },
+    crack:  () => { if (!state.sound) return; const t = audio().currentTime + .002;
+      burst(t, { dur: .02, freq: 3200, q: 2, gain: .16 }); burst(t + .03, { dur: .03, freq: 2100, q: 1.5, gain: .12 }); thump(t, 220, 120, .05, .12); },
+    stamp:  () => { if (!state.sound) return; const t = audio().currentTime + .002;
+      thump(t, 190, 70, .09, .42); burst(t, { dur: .025, freq: 1100, q: .9, gain: .2 }); },
   };
 
   /* ---------- Paper rendering ---------- */
@@ -2567,17 +2699,37 @@
   const showBtns = (...ids) => envBtns.forEach(id => { $(id).hidden = !ids.includes(id); });
   const envNote = t => { $('envNote').textContent = t || ''; };
   const sceneSet = (...cls) => { scene.className = 'env-scene ' + cls.join(' '); };
-  const later = ms => new Promise(r => setTimeout(r, ms));
-  let received = null, lastTo = '';
+  const on = (...c) => scene.classList.add(...c), off = (...c) => scene.classList.remove(...c);
+  // each opening of the envelope is a new run; a sequence from an earlier run stops at its next step
+  let received = null, lastTo = '', busy = false, run = 0;
+  const later = ms => { const my = run; return new Promise((res, rej) => setTimeout(() => (my === run ? res() : rej('stale')), ms)); };
+  const quietly = fn => () => fn().catch(e => { if (e !== 'stale') throw e; });
+  // the wax: an uneven blob of sealing wax with an embossed M, drawn once and used for both halves of the seal
+  (() => {
+    const pts = [];
+    for (let i = 0; i < 36; i++) {
+      const a = i / 36 * Math.PI * 2, r = 27 + 2.2 * Math.sin(5 * a + 1) + 1.3 * Math.sin(11 * a + 2) + .8 * Math.sin(17 * a);
+      pts.push((Math.cos(a) * r).toFixed(1) + ' ' + (Math.sin(a) * r).toFixed(1));
+    }
+    const svg = `<svg viewBox="-32 -32 64 64"><path d="M${pts.join('L')}Z" fill="url(#wax)"/>
+      <path d="M${pts.join('L')}Z" fill="none" stroke="rgba(255,190,170,.25)" stroke-width=".8" transform="translate(-.6 -.8) scale(.94)"/>
+      <circle r="18.2" fill="none" stroke="#5E0F09" stroke-width="2.4" opacity=".5"/><circle r="19.6" fill="none" stroke="#F08A78" stroke-width=".6" opacity=".35"/>
+      <g class="seal-m"><circle r="16.5" fill="rgba(70,6,3,.25)"/>
+        <text x="-.7" y="6.3" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="22" fill="rgba(255,175,155,.55)">M</text>
+        <text x=".7" y="7.7" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="22" fill="rgba(40,0,0,.6)">M</text>
+        <text x="0" y="7" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="22" fill="#8A1B12">M</text></g></svg>`;
+    scene.querySelectorAll('.env-seal .half').forEach(h => { h.innerHTML = svg; });
+  })();
   const fillEnvelope = async (page, opts) => {
-    const cv = await sheetCanvas(page, { ...opts, scale: 2.4 });
-    $('envLetterImg').src = cv.toDataURL('image/jpeg', .85);
+    const cv = await sheetCanvas(page, { ...opts, scale: 2.4, backdrop: false });
+    scene.style.setProperty('--letter', `url(${cv.toDataURL('image/png')})`);
+    scene.style.setProperty('--paper-col', PAPER_COLORS[opts.paper ?? state.paper] || PAPER_COLORS[0]);
   };
   const postmark = at => new Date(at).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase();
   const openLetterSender = async () => {
     if (replaying) stopReplay(false);
     if (noPaper() || !state.text.trim()) { toast('Type your letter first, then fold it into an envelope.'); return; }
-    received = null;
+    received = null; busy = false; run++;
     $('envTitle').textContent = 'Send as a letter';
     sceneSet('opened');
     $('envTo').readOnly = $('envFrom').readOnly = false;
@@ -2588,57 +2740,76 @@
     openModal(envEl);
   };
   $('letterBtn').addEventListener('click', openLetterSender);
-  $('envFold').addEventListener('click', async () => {
+  // turning the envelope over: it lifts off the desk, turns, and settles
+  const turnOver = async face => { on('lift'); face ? on('flipped') : off('flipped'); sfx.slide(); await later(980); off('lift'); };
+  $('envFold').addEventListener('click', quietly(async () => {
+    if (busy) return; busy = true;
     showBtns(); envNote('');
-    sfx.back();
-    sceneSet('opened', 'folded'); await later(520);                     // folded in three
-    sceneSet('opened', 'folded', 'tucked'); await later(620);           // slipped into the envelope
-    sceneSet('folded', 'tucked'); sfx.back(); await later(520);         // flap down
-    sceneSet('folded', 'tucked', 'sealed'); sfx.key('m'); await later(650);   // wax seal
-    sceneSet('folded', 'tucked', 'sealed', 'flipped'); await later(820);     // turned over to address it
+    on('f1'); sfx.crease(); await later(560);                // the bottom third folds up
+    on('f2', 'creased'); sfx.crease(); await later(620);     // the top third folds down over it
+    on('lifted'); sfx.slide(); await later(480);             // lifted above the opening…
+    on('inside', 'tucked'); off('lifted'); await later(720); // …and slipped down into the envelope
+    off('opened'); await later(250); sfx.crease(); await later(450);   // the flap comes down
+    on('waxed'); sfx.back(); await later(380);               // a drop of sealing wax
+    on('sealing'); await later(420); on('sealed'); sfx.seal(); await later(520); off('sealing');   // the brass seal presses the M in
+    await later(150);
+    await turnOver(true);                                    // turned over to address it
+    busy = false;
     showBtns('envLink', 'envImg', ...(navigator.share ? ['envShare'] : []));
     envNote(location.protocol === 'file:' ? 'Write their name and yours. (The link only opens for others once Margin is online, not from a file on this computer.)'
       : 'Write their name and yours, then copy the link and send it. They can open it and watch it being typed.');
-    $('envTo').focus();
-  });
+    $('envTo').focus({ preventScroll: true });
+  }));
   const sendInfo = () => {
     lastTo = $('envTo').value.trim(); state.from = $('envFrom').value.trim(); save();
     return [lastTo, state.from];
   };
+  // the post office's mark goes on when it is actually sent
+  const postIt = () => { if (scene.classList.contains('posted')) return; $('envDate').textContent = postmark(Date.now()); on('posted'); setTimeout(() => sfx.stamp(), 120); };
   $('envLink').addEventListener('click', async () => {
     const url = await letterLink(...sendInfo());
-    try { await navigator.clipboard.writeText(url); toast('Link copied. Paste it in a message or an email.'); envNote('Copied. Anyone with the link can read the letter.'); }
+    postIt();
+    try { await navigator.clipboard.writeText(url); toast('Link copied. Paste it in a message or an email.'); envNote('Posted. Anyone with the link can open the letter.'); }
     catch { prompt('Copy this link:', url); }
   });
   $('envShare').addEventListener('click', async () => {
     const [to, from] = sendInfo(), url = await letterLink(to, from);
+    postIt();
     try { await navigator.share({ title: from ? `A letter from ${from}` : 'A typed letter', text: to ? `For ${to}: a letter, typed on Margin.` : 'A letter, typed on Margin.', url }); } catch {}
   });
-  $('envImg').addEventListener('click', () => { sendInfo(); saveImage(state.page); });
+  $('envImg').addEventListener('click', () => { sendInfo(); postIt(); saveImage(state.page); });
 
-  // Receiving: a link with #letter=… opens a sealed envelope
+  // Receiving: a link with #letter=… is delivered: a sealed, postmarked envelope drops onto the desk
   const openLetterReceived = async letter => {
-    received = letter;
+    received = letter; busy = false; run++;
     $('envTitle').textContent = letter.from ? `A letter from ${letter.from}` : 'A letter for you';
-    sceneSet('folded', 'tucked', 'sealed', 'flipped');
+    sceneSet('f1', 'f2', 'creased', 'inside', 'tucked', 'waxed', 'sealed', 'flipped', 'posted', 'still');
     $('envTo').value = letter.to || ''; $('envFrom').value = letter.from || '';
     $('envTo').readOnly = $('envFrom').readOnly = true;
     $('envDate').textContent = postmark(letter.at || Date.now());
-    showBtns('envOpen'); envNote('Sealed and delivered.');
+    showBtns(); envNote('');
     await fillEnvelope(letter.page, { face: letter.face, paper: letter.paper });
     openModal(envEl);
+    on('arrive'); setTimeout(() => sfx.seal(), 650);         // it lands on the desk
+    try { await later(1100); } catch { return; }             // (opened again meanwhile)
+    off('arrive');
+    showBtns('envOpen'); envNote(letter.from ? `Delivered. From ${letter.from}.` : 'Delivered.');
   };
-  $('envOpen').addEventListener('click', async () => {
+  $('envOpen').addEventListener('click', quietly(async () => {
+    if (busy) return; busy = true;
     showBtns(); envNote('');
-    sceneSet('folded', 'tucked', 'sealed'); await later(820);          // turned over
-    sceneSet('folded', 'tucked'); sfx.back(); await later(300);       // the seal breaks
-    sceneSet('opened', 'folded', 'tucked'); await later(560);         // flap up
-    sceneSet('opened', 'folded'); await later(620);                   // drawn out
-    sceneSet('opened'); await later(450);                             // unfolded
+    await turnOver(false); await later(120);                 // turned over to the seal
+    on('broken'); sfx.crack(); await later(560);             // the seal cracks and falls away
+    off('waxed', 'sealed', 'broken'); on('opened'); sfx.crease(); await later(680);   // the flap lifts
+    on('lifted'); off('tucked'); sfx.slide(); await later(680);   // drawn up out of the envelope…
+    off('inside'); off('lifted'); await later(560);          // …and laid in front of it
+    off('f2'); sfx.crease(); await later(560);               // unfolded: top, then bottom
+    off('f1'); sfx.crease(); await later(560);
+    busy = false;
     const r = received;
     showBtns('envRead', ...(canReplay(r.page) || (r.log && r.log.length) ? ['envWatch'] : []), 'envReply');
     envNote(r.from ? `From ${r.from}${r.to ? ' to ' + r.to : ''}.` : '');
-  });
+  }));
   const letterPage = r => ({ ...r.page, log: r.log, logBase: r.logBase });
   $('envRead').addEventListener('click', async () => {
     const r = received; if (!r) return;
